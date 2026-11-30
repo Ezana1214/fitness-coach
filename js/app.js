@@ -199,7 +199,16 @@ function watchCard() {
   const on = HR.live();
   const status = !HR.supported() ? 'Bluetooth indisponible dans ce navigateur' : on ? 'Connectée · FC en direct' : HR.status === 'lost' ? 'Connexion perdue · reconnexion…' : HR.status === 'connecting' ? 'Connexion…' : 'Lance Heart for Bluetooth sur la montre';
   return '<div class="card row"><span class="ping' + (on ? ' on' : '') + '"><i></i></span><div class="col grow" style="gap:2px"><span style="font-size:14px;font-weight:600">Galaxy Watch7</span><span class="xs muted" data-watch-status>' + status + '</span></div>' +
-    (on ? '<span class="num" style="font-size:18px;color:var(--blue)"><span data-hr>' + HR.bpm + '</span> bpm</span>' : (HR.supported() ? '<button class="btn small ghost" data-a="hrConnect" style="color:var(--blue)">Connecter</button>' : '')) + '</div>';
+    (on ? '<span class="num" style="font-size:18px;color:var(--blue)"><span data-hr>' + HR.bpm + '</span> bpm</span>' : (HR.supported() ? '<button class="btn small ghost" data-a="hrConnect" style="color:var(--blue)">Connecter</button>' : '')) + '</div>' +
+    (view.hrHelp && !on ? hrHelp() : '');
+}
+function hrHelp() {
+  return '<div class="card col" style="gap:8px;animation:fadeUp .35s ease both"><span style="font-weight:700">La montre n\u2019apparaît pas ?</span>' +
+    '<div class="tip"><span class="dot-n">1</span>Sur la montre, ouvre Heart for Bluetooth et lance l\u2019activité. Garde l\u2019app à l\u2019écran.</div>' +
+    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Attends que ta FC s\u2019affiche et soit stable sur la montre (écran Connexion : 1/1, pas 1/0).</div>' +
+    '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Sur le téléphone : Bluetooth et Localisation activés, et Chrome autorisé pour « Appareils à proximité ».</div>' +
+    '<div class="row" style="flex-wrap:wrap"><button class="btn small" data-a="hrConnect">Réessayer</button><button class="btn small ghost" data-a="hrConnect" data-v="all">Voir tous les appareils</button></div>' +
+    '<span class="xs muted">« Voir tous les appareils » liste tout ce qui est autour : choisis le nom de ta montre.</span></div>';
 }
 function zoneLow() { return Math.round(S.settings.hrMax * 0.9); }
 function zoneHigh() { return Math.round(S.settings.hrMax * 0.95); }
@@ -432,7 +441,7 @@ function viewSettings() {
     '<label class="field">Plus petit disque<select data-s="smallestPlate">' + [0.5, 1.25, 2.5].map((p) => '<option value="' + p + '"' + (st.smallestPlate === p ? ' selected' : '') + '>' + fmt(p) + ' kg</option>').join('') + '</select></label></div>' +
     '<span class="xs muted">Sans disques de 1,25 kg, la plus petite hausse sera de 5 kg. Les petits disques de 0,5 kg permettent +1 kg au militaire.</span></div>' +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Toi</span><div class="grid2">' + num('hrMax', 'FC max (bpm)') + num('bodyKg', 'Poids par défaut (kg)') + num('age', 'Âge') + '</div><span class="xs muted">Zone cible du 4×4 : ' + zoneLow() + '–' + zoneHigh() + ' bpm (90–95 % de ta FC max). Si tu dépasses souvent ' + st.hrMax + ' au rameur, mets ta vraie valeur.</span></div>' +
-    '<div class="card col" style="gap:10px"><span style="font-weight:700">Montre</span>' + (HR.supported() ? '<span class="small muted">Lance Heart for Bluetooth sur la montre, puis appuie sur Connecter et choisis-la dans la liste.</span><div class="row"><button class="btn small" data-a="hrConnect">' + (HR.live() ? 'Connectée : ' + HR.bpm + ' bpm' : 'Connecter / tester') + '</button>' + (HR.status !== 'off' ? '<button class="btn small ghost" data-a="hrOff">Déconnecter</button>' : '') + '</div>' : '<span class="small muted">Ce navigateur ne gère pas le Bluetooth. Ouvre l’app dans Chrome sur Android.</span>') +
+    '<div class="card col" style="gap:10px"><span style="font-weight:700">Montre</span>' + (HR.supported() ? '<span class="small muted">Lance Heart for Bluetooth sur la montre, puis appuie sur Connecter et choisis-la dans la liste.</span><div class="row"><button class="btn small" data-a="hrConnect">' + (HR.live() ? 'Connectée : ' + HR.bpm + ' bpm' : 'Connecter / tester') + '</button>' + (HR.status !== 'off' ? '<button class="btn small ghost" data-a="hrOff">Déconnecter</button>' : '') + '</div>' + (view.hrHelp && !HR.live() ? hrHelp() : '') : '<span class="small muted">Ce navigateur ne gère pas le Bluetooth. Ouvre l’app dans Chrome sur Android.</span>') +
     '<label class="row small" style="font-weight:600"><input type="checkbox" data-s="vibrate"' + (st.vibrate ? ' checked' : '') + ' style="width:22px;height:22px"> Vibrer à la fin des repos et des phases</label></div>' +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Charges actuelles</span><span class="xs muted">Corrige ici si une charge ne te convient pas.</span><div class="grid2">' + weights + '</div></div>' +
     '<div class="card col" style="gap:10px"><span style="font-weight:700">Google Sheet</span><span class="small muted">Colle l’adresse du script (voir le guide). Chaque séance et mensuration y est copiée.</span><label class="field">Adresse du script<input data-s="sheetUrl" value="' + esc(st.sheetUrl) + '" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label><div class="row"><button class="btn small" data-a="sheetTest">Envoyer un test</button>' + (S.queue.length ? '<span class="xs muted">' + S.queue.length + ' en attente</span>' : '') + '</div></div>' +
@@ -629,8 +638,13 @@ const actions = {
     enqueue([{ sheet: 'Mensurations', row: [new Date(m.date).toISOString().slice(0, 10), m.waist || '', m.weight || '', m.thigh || '', m.hips || ''] }]);
     save(); flushQueue(); toast('Mensurations enregistrées'); rerender();
   },
-  async hrConnect() {
-    try { await HR.connect(); toast('Montre connectée'); } catch (e) { if (e && e.name !== 'NotFoundError') toast('Connexion impossible : ' + (e.message || e)); }
+  async hrConnect(v) {
+    try { await HR.connect(v === 'all'); view.hrHelp = false; toast('Montre connectée'); }
+    catch (e) {
+      view.hrHelp = true;
+      if (e && e.name === 'NotFoundError') toast('Montre introuvable : regarde les conseils');
+      else toast('Connexion impossible : ' + (e.message || e));
+    }
     rerender();
   },
   hrOff() { HR.disconnect(); rerender(); },

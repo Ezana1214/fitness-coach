@@ -16,11 +16,14 @@ const HR = {
 
   live() { return this.status === 'on' && this.bpm && Date.now() - this.lastAt < 6000; },
 
-  async connect() {
+  // all = true : liste tous les appareils Bluetooth (utile si la montre n'annonce pas le service cardio).
+  async connect(all) {
     if (!this.supported()) throw new Error('Bluetooth non disponible dans ce navigateur');
     this.status = 'connecting'; this._emit();
     try {
-      this.device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+      this.device = await navigator.bluetooth.requestDevice(all
+        ? { acceptAllDevices: true, optionalServices: ['heart_rate'] }
+        : { filters: [{ services: ['heart_rate'] }] });
       this.device.addEventListener('gattserverdisconnected', () => this._onDisconnect());
       await this._attach();
     } catch (e) {
@@ -31,7 +34,9 @@ const HR = {
 
   async _attach() {
     const server = await this.device.gatt.connect();
-    const service = await server.getPrimaryService('heart_rate');
+    let service;
+    try { service = await server.getPrimaryService('heart_rate'); }
+    catch (e) { try { server.disconnect(); } catch (x) { /* rien */ } throw new Error('cet appareil n\u2019envoie pas de fréquence cardiaque'); }
     this.char = await service.getCharacteristic('heart_rate_measurement');
     this.char.addEventListener('characteristicvaluechanged', (ev) => this._onValue(ev.target.value));
     await this.char.startNotifications();
