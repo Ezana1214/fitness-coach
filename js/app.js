@@ -503,6 +503,9 @@ function rowerTick(now) {
   }
   r.lastTick = now;
   const t = document.querySelector('[data-row-timer]'); if (t) t.textContent = mmss(ph.dur - elapsed);
+  // Compte à rebours : 3 petites vibrations avant chaque effort.
+  const leftS = Math.ceil(ph.dur - elapsed);
+  if (r.phases[r.i + 1] && r.phases[r.i + 1].type === 'effort' && leftS <= 3 && leftS >= 1 && r.cd !== r.i + ':' + leftS) { r.cd = r.i + ':' + leftS; buzz([90]); }
   const nxt = r.phases[r.i + 1];
   const ne = document.querySelector('[data-row-next]'); if (ne) ne.textContent = nxt ? 'puis ' + nxt.label.toLowerCase() + ' (' + mmss(nxt.dur) + ')' : 'dernière phase';
   const seg = document.querySelector('[data-seg="' + r.i + '"]'); if (seg) seg.style.width = (elapsed / ph.dur * 100).toFixed(1) + '%';
@@ -511,12 +514,13 @@ function rowerTick(now) {
     if (m) m.style.left = zonePct(HR.bpm).toFixed(1) + '%';
     if (pct) pct.textContent = Math.round(HR.bpm / S.settings.hrMax * 100) + ' % FC max';
     let txt = 'Dans la zone · garde ce rythme', bg = '#FFF1E6', fg = '#9A3A12';
-    if (ph.type !== 'effort') { txt = 'Rame tranquille, récupère'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    if (ph.type === 'warm') { txt = 'Échauffement : rame tranquille, l\u2019effort arrive'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    else if (ph.type !== 'effort') { txt = 'Rame tranquille, récupère'; bg = '#EEF1FC'; fg = '#1A3399'; }
     else if (HR.bpm < zoneLow()) { txt = 'Accélère un peu'; bg = '#EEF1FC'; fg = '#1A3399'; }
     else if (HR.bpm > zoneHigh()) { txt = 'Lève un peu le pied'; bg = '#141414'; fg = '#FFFFFF'; }
     if (zt) { zt.textContent = txt; zt.style.background = bg; zt.style.color = fg; }
   } else if (zt) {
-    zt.textContent = ph.type === 'effort' ? 'Sans montre : tu dois pouvoir dire 2-3 mots, pas une phrase' : 'Rame tranquille, récupère';
+    zt.textContent = ph.type === 'effort' ? 'Sans montre : tu dois pouvoir dire 2-3 mots, pas une phrase' : ph.type === 'warm' ? 'Échauffement : rame tranquille, l\u2019effort arrive' : 'Rame tranquille, récupère';
     zt.style.background = '#F1F0EC'; zt.style.color = '#3A3A37';
     if (pct) pct.textContent = '';
   }
@@ -585,8 +589,8 @@ const actions = {
     if (a.step >= a.steps.length - 1) { a.step = a.steps.length; a.screen = 'cardio'; save(); render(true); return; }
     a.step++;
     const [nid] = a.steps[a.step];
-    // Alternance (superset) : 60 s. Même exercice ou nouvel exercice : repos de l'exercice qu'on vient de faire.
-    startRest(nid !== id && !firstOccurrence(a.step) ? 60 : ex.rest);
+    // Repos de l'exercice qu'on vient de faire.
+    startRest(ex.rest);
     a.showTips = firstOccurrence(a.step);
     save(); render(true);
   },

@@ -43,5 +43,8 @@ Les onglets **Séries**, **Séances** et **Mensurations** se créent tout seuls.
 
 ## Repos
 
-- 2 min après squat et soulevé de terre, 90 s au militaire.
-- 60 s entre deux exercices alternés (couché ↔ rowing, tractions ↔ fentes).
+Un exercice après l'autre, toutes ses séries d'affilée.
+
+- 2 min après squat et soulevé de terre.
+- 90 s pour couché, rowing, militaire et tractions assistées.
+- 60 s pour les fentes bulgares.

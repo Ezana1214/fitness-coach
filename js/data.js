@@ -9,12 +9,12 @@ const EXERCISES = {
     tips: ['Pieds largeur d’épaules, pointes un peu ouvertes', 'Genoux dans l’axe des pieds', 'Poitrine haute, pousse le sol pour remonter']
   },
   bench: {
-    name: 'Développé couché', kind: 'barbell', reps: 5, sets: 3, rest: 60, start: 20, inc: 2.5, lower: false,
+    name: 'Développé couché', kind: 'barbell', reps: 5, sets: 3, rest: 90, start: 20, inc: 2.5, lower: false,
     safety: 'Règle les sécurités du rack juste sous ta poitrine.',
     tips: ['Omoplates serrées, pieds bien au sol', 'Barre vers le bas des pectoraux', 'Coudes à environ 45°, pas écartés']
   },
   row: {
-    name: 'Rowing barre', kind: 'barbell', reps: 8, sets: 3, rest: 60, start: 20, inc: 2.5, lower: false,
+    name: 'Rowing barre', kind: 'barbell', reps: 8, sets: 3, rest: 90, start: 20, inc: 2.5, lower: false,
     tips: ['Buste penché, dos plat', 'Tire la barre vers le nombril', 'Serre les omoplates en haut']
   },
   deadlift: {
@@ -26,7 +26,7 @@ const EXERCISES = {
     tips: ['Fessiers et abdos serrés', 'Barre qui monte au ras du visage', 'Tête qui passe sous la barre en haut']
   },
   pull: {
-    name: 'Traction assistée', kind: 'assist', reps: 8, sets: 3, rest: 60, start: 40, inc: 5, lower: false,
+    name: 'Traction assistée', kind: 'assist', reps: 8, sets: 3, rest: 90, start: 40, inc: 5, lower: false,
     tips: ['Commence bras tendus', 'Tire les coudes vers les poches', 'Menton au-dessus de la barre']
   },
   split: {
@@ -35,7 +35,7 @@ const EXERCISES = {
   }
 };
 
-// Ordre des séries : [exerciceId, numéro de série]. Les paires alternées partagent le même repos court.
+// Ordre des séries : [exerciceId, numéro de série]. Un exercice après l'autre, pas d'alternance.
 const SESSIONS = {
   A: {
     label: 'Séance A',
@@ -43,7 +43,7 @@ const SESSIONS = {
       { name: 'Station 1 · rack + banc', note: '1 barre, tu ne bouges pas', ex: ['squat', 'bench', 'row'] },
       { name: 'Station 2 · cardio', note: 'Rameur puis sauna', ex: [] }
     ],
-    steps: [['squat', 1], ['squat', 2], ['squat', 3], ['bench', 1], ['row', 1], ['bench', 2], ['row', 2], ['bench', 3], ['row', 3]],
+    steps: [['squat', 1], ['squat', 2], ['squat', 3], ['bench', 1], ['bench', 2], ['bench', 3], ['row', 1], ['row', 2], ['row', 3]],
     stationOf: { squat: 'Station 1 · rack, ne bouge pas', bench: 'Station 1 · rack, ne bouge pas', row: 'Station 1 · rack, ne bouge pas' }
   },
   B: {
@@ -53,7 +53,7 @@ const SESSIONS = {
       { name: 'Station 2 · machine à tractions', note: 'Prends haltères et banc', ex: ['pull', 'split'] },
       { name: 'Station 3 · cardio', note: 'Rameur puis sauna', ex: [] }
     ],
-    steps: [['deadlift', 1], ['deadlift', 2], ['ohp', 1], ['ohp', 2], ['ohp', 3], ['pull', 1], ['split', 1], ['pull', 2], ['split', 2], ['pull', 3], ['split', 3]],
+    steps: [['deadlift', 1], ['deadlift', 2], ['ohp', 1], ['ohp', 2], ['ohp', 3], ['pull', 1], ['pull', 2], ['pull', 3], ['split', 1], ['split', 2], ['split', 3]],
     stationOf: { deadlift: 'Station 1 · barre', ohp: 'Station 1 · barre', pull: 'Station 2 · machine', split: 'Station 2 · machine' }
   }
 };
