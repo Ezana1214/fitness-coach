@@ -1,0 +1,158 @@
+// Données du programme Phase 1 : exercices, séances, silhouettes.
+'use strict';
+
+// kind: 'barbell' | 'trapbar' | 'dumbbell' | 'assist'
+// start: charge de départ (barre vide, etc.). inc: progression normale. lower: bas du corps.
+const EXERCISES = {
+  squat: {
+    name: 'Squat barre', kind: 'barbell', reps: 5, sets: 3, rest: 120, start: 20, inc: 2.5, lower: true,
+    tips: ['Pieds largeur d’épaules, pointes un peu ouvertes', 'Genoux dans l’axe des pieds', 'Poitrine haute, pousse le sol pour remonter']
+  },
+  bench: {
+    name: 'Développé couché', kind: 'barbell', reps: 5, sets: 3, rest: 60, start: 20, inc: 2.5, lower: false,
+    safety: 'Règle les sécurités du rack juste sous ta poitrine.',
+    tips: ['Omoplates serrées, pieds bien au sol', 'Barre vers le bas des pectoraux', 'Coudes à environ 45°, pas écartés']
+  },
+  row: {
+    name: 'Rowing barre', kind: 'barbell', reps: 8, sets: 3, rest: 60, start: 20, inc: 2.5, lower: false,
+    tips: ['Buste penché, dos plat', 'Tire la barre vers le nombril', 'Serre les omoplates en haut']
+  },
+  deadlift: {
+    name: 'Soulevé de terre', kind: 'trapbar', reps: 5, sets: 2, rest: 120, start: 40, inc: 5, lower: true,
+    tips: ['Barre contre les tibias, dos plat', 'Pousse le sol avec les jambes', 'Hanches et épaules montent ensemble']
+  },
+  ohp: {
+    name: 'Développé militaire', kind: 'barbell', reps: 5, sets: 3, rest: 90, start: 20, inc: 1.25, lower: false,
+    tips: ['Fessiers et abdos serrés', 'Barre qui monte au ras du visage', 'Tête qui passe sous la barre en haut']
+  },
+  pull: {
+    name: 'Traction assistée', kind: 'assist', reps: 8, sets: 3, rest: 60, start: 40, inc: 5, lower: false,
+    tips: ['Commence bras tendus', 'Tire les coudes vers les poches', 'Menton au-dessus de la barre']
+  },
+  split: {
+    name: 'Fentes bulgares', kind: 'dumbbell', reps: 8, sets: 3, rest: 60, start: 6, inc: 2, lower: true, perSide: true,
+    tips: ['Pied arrière posé sur le banc', 'Descends droit, genou avant stable', 'Pousse avec le talon avant']
+  }
+};
+
+// Ordre des séries : [exerciceId, numéro de série]. Les paires alternées partagent le même repos court.
+const SESSIONS = {
+  A: {
+    label: 'Séance A',
+    stations: [
+      { name: 'Station 1 · rack + banc', note: '1 barre, tu ne bouges pas', ex: ['squat', 'bench', 'row'] },
+      { name: 'Station 2 · cardio', note: 'Rameur puis sauna', ex: [] }
+    ],
+    steps: [['squat', 1], ['squat', 2], ['squat', 3], ['bench', 1], ['row', 1], ['bench', 2], ['row', 2], ['bench', 3], ['row', 3]],
+    stationOf: { squat: 'Station 1 · rack, ne bouge pas', bench: 'Station 1 · rack, ne bouge pas', row: 'Station 1 · rack, ne bouge pas' }
+  },
+  B: {
+    label: 'Séance B',
+    stations: [
+      { name: 'Station 1 · barre', note: 'Soulevé de terre puis militaire', ex: ['deadlift', 'ohp'] },
+      { name: 'Station 2 · machine à tractions', note: 'Prends haltères et banc', ex: ['pull', 'split'] },
+      { name: 'Station 3 · cardio', note: 'Rameur puis sauna', ex: [] }
+    ],
+    steps: [['deadlift', 1], ['deadlift', 2], ['ohp', 1], ['ohp', 2], ['ohp', 3], ['pull', 1], ['split', 1], ['pull', 2], ['split', 2], ['pull', 3], ['split', 3]],
+    stationOf: { deadlift: 'Station 1 · barre', ohp: 'Station 1 · barre', pull: 'Station 2 · machine', split: 'Station 2 · machine' }
+  }
+};
+
+const FEELS = [
+  { id: 'facile', label: 'Trop facile', hint: 'Il en restait 3 ou plus', c: '#2547D0', tint: '#EEF1FC', dark: '#1A3399', icon: 'M7 13l5-5 5 5M7 18l5-5 5 5' },
+  { id: 'bien', label: 'Bien', hint: 'Il en restait 1 ou 2', c: '#15803D', tint: '#E8F5EC', dark: '#14532D', icon: 'M5 12l5 5 9-10' },
+  { id: 'limite', label: 'Limite', hint: 'Plus rien en réserve', c: '#B45309', tint: '#FFF3DF', dark: '#7C3A06', icon: 'M4 18a8 8 0 1 1 16 0M12 18l4-5' },
+  { id: 'rate', label: 'Raté', hint: 'Reps pas toutes faites', c: '#B91C1C', tint: '#FDECEC', dark: '#7F1D1D', icon: 'M7 7l10 10M17 7L7 17' }
+];
+
+// ---------- Silhouettes animées (SVG + SMIL) ----------
+function _anim(attr, values, dur, keyTimes) {
+  return '<animate attributeName="' + attr + '" dur="' + dur + 's" repeatCount="indefinite" keyTimes="' + keyTimes + '" values="' + values.join(';') + '"/>';
+}
+function _line(points, w, frames, dur, kt) {
+  return '<polyline fill="none" stroke="#141414" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round" points="' + points + '">' +
+    (frames ? _anim('points', frames, dur, kt) : '') + '</polyline>';
+}
+function _dot(cx, cy, r, fill, cxs, cys, dur, kt, extra) {
+  return '<circle r="' + r + '" fill="' + fill + '" cx="' + cx + '" cy="' + cy + '"' + (extra || '') + '>' +
+    (cxs ? _anim('cx', cxs, dur, kt) : '') + (cys ? _anim('cy', cys, dur, kt) : '') + '</circle>';
+}
+const _GROUND = '<line x1="30" y1="201" x2="210" y2="201" stroke="#E2E1DC" stroke-width="3" stroke-linecap="round"/>';
+const _PLATE = '#2547D0';
+
+const FIGURES = {
+  squat: function () {
+    const d = 3.2, kt = '0;0.45;0.55;0.75;1';
+    const A = '138,200 120,200 122,160 118,118 122,62', B = '138,200 120,200 144,166 104,152 142,111';
+    const a = '122,62 104,80 110,68', b = '142,111 124,128 130,118';
+    return _GROUND + _line(A, 9, [A, B, B, A, A], d, kt) + _line(a, 7, [a, b, b, a, a], d, kt) +
+      _dot(124, 44, 13, '#141414', [124, 153, 153, 124, 124], [44, 96, 96, 44, 44], d, kt) +
+      _dot(108, 68, 15, _PLATE, [108, 130, 130, 108, 108], [68, 118, 118, 68, 68], d, kt, ' fill-opacity=".9"');
+  },
+  bench: function () {
+    const d = 2.8, kt = '0;0.5;0.58;0.78;1';
+    const a = '86,140 88,112 90,84', b = '86,140 70,152 92,126';
+    return '<line x1="30" y1="191" x2="210" y2="191" stroke="#E2E1DC" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="52" y="148" width="116" height="9" rx="4" fill="#C9C8C3"/>' +
+      '<line x1="66" y1="157" x2="66" y2="190" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="154" y1="157" x2="154" y2="190" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="40" y1="128" x2="40" y2="190" stroke="#E2E1DC" stroke-width="5" stroke-linecap="round"/>' +
+      '<line x1="34" y1="128" x2="50" y2="128" stroke="#D9531E" stroke-width="5" stroke-linecap="round"/>' +
+      _line('208,190 196,190 186,128 150,140 86,140', 9) + _dot(68, 136, 12, '#141414') +
+      _line(a, 7, [a, b, b, a, a], d, kt) +
+      _dot(90, 84, 16, _PLATE, [90, 92, 92, 90, 90], [84, 126, 126, 84, 84], d, kt, ' fill-opacity=".9"');
+  },
+  row: function () {
+    const d = 2.4, kt = '0;0.3;0.45;0.85;1';
+    const a = '146,94 148,122 150,150', b = '146,94 120,104 132,130';
+    return _GROUND + _line('128,200 110,200 118,162 100,124 146,94', 9) + _dot(164, 80, 13, '#141414') +
+      _line(a, 7, [a, b, b, a, a], d, kt) +
+      _dot(150, 152, 17, _PLATE, [150, 132, 132, 150, 150], [152, 131, 131, 152, 152], d, kt, ' fill-opacity=".9"');
+  },
+  deadlift: function () {
+    const d = 3, kt = '0;0.35;0.5;0.85;1';
+    const B = '132,200 116,200 132,168 96,138 140,104', T = '132,200 116,200 118,160 116,118 120,62';
+    const b = '140,104 138,140 134,176', t = '120,62 121,94 122,126';
+    return _GROUND + _line(B, 9, [B, T, T, B, B], d, kt) + _line(b, 7, [b, t, t, b, b], d, kt) +
+      _dot(156, 90, 13, '#141414', [156, 122, 122, 156, 156], [90, 44, 44, 90, 90], d, kt) +
+      _dot(134, 183, 17, _PLATE, [134, 122, 122, 134, 134], [183, 128, 128, 183, 183], d, kt, ' fill-opacity=".9"');
+  },
+  ohp: function () {
+    const d = 2.8, kt = '0;0.35;0.5;0.85;1';
+    const b = '118,72 128,94 132,72', t = '118,72 120,44 121,16';
+    return _GROUND + _line('132,200 116,200 118,162 116,122 118,72', 9) + _dot(121, 54, 13, '#141414') +
+      _line(b, 7, [b, t, t, b, b], d, kt) +
+      _dot(132, 70, 15, _PLATE, [132, 121, 121, 132, 132], [70, 14, 14, 70, 70], d, kt, ' fill-opacity=".9"');
+  },
+  pull: function () {
+    const d = 2.6, kt = '0;0.4;0.5;0.9;1';
+    const a = '118,30 118,56 118,82', b = '118,30 102,40 120,46';
+    return '<line x1="70" y1="28" x2="170" y2="28" stroke="#8E8D88" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="190" y1="20" x2="190" y2="205" stroke="#E2E1DC" stroke-width="6" stroke-linecap="round"/>' +
+      _line(a, 7, [a, b, b, a, a], d, kt) +
+      '<g><animateTransform attributeName="transform" type="translate" dur="' + d + 's" repeatCount="indefinite" keyTimes="' + kt + '" values="0 0;0 -36;0 -36;0 0;0 0"/>' +
+      _line('118,82 116,136 142,160 120,180', 9) + _dot(132, 70, 13, '#141414') +
+      '<rect x="112" y="166" width="54" height="9" rx="4" fill="#C9C8C3"/>' +
+      '<line x1="160" y1="170" x2="190" y2="170" stroke="#C9C8C3" stroke-width="5"/></g>';
+  },
+  split: function () {
+    const d = 3, kt = '0;0.45;0.55;0.8;1';
+    const F = '150,200 136,200 138,160 126,118 130,62', FB = '150,200 136,200 158,168 122,156 128,100';
+    const R = '126,118 102,158 72,148', RB = '122,156 96,186 72,148';
+    const a = '130,62 128,92 126,120', ab = '128,100 126,130 124,158';
+    return _GROUND + '<rect x="40" y="152" width="52" height="9" rx="4" fill="#C9C8C3"/>' +
+      '<line x1="50" y1="161" x2="50" y2="200" stroke="#C9C8C3" stroke-width="5" stroke-linecap="round"/>' +
+      '<line x1="82" y1="161" x2="82" y2="200" stroke="#C9C8C3" stroke-width="5" stroke-linecap="round"/>' +
+      _line(R, 9, [R, RB, RB, R, R], d, kt) + _line(F, 9, [F, FB, FB, F, F], d, kt) +
+      _line(a, 7, [a, ab, ab, a, a], d, kt) +
+      _dot(132, 44, 13, '#141414', [132, 130, 130, 132, 132], [44, 82, 82, 44, 44], d, kt) +
+      _dot(126, 126, 9, _PLATE, [126, 124, 124, 126, 126], [126, 164, 164, 126, 126], d, kt);
+  }
+};
+
+function figureSvg(exId, size) {
+  const s = size || 164;
+  const vb = exId === 'ohp' || exId === 'pull' ? '0 -8 240 228' : '0 0 240 220';
+  return '<svg width="' + s + '" height="' + Math.round(s * 220 / 240) + '" viewBox="' + vb + '" role="img" aria-label="Silhouette : ' +
+    EXERCISES[exId].name + '">' + FIGURES[exId]() + '</svg>';
+}
