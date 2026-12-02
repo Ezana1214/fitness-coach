@@ -62,6 +62,13 @@ const HR = {
     }
   },
 
+  // Reconnexion silencieuse à la même montre (si elle a gardé son adresse).
+  async reconnect() {
+    if (!this.device || this.status === 'on' || this.status === 'connecting') return false;
+    try { this.status = 'connecting'; this._emit(); await this._attach(); return true; }
+    catch (e) { this.status = 'lost'; this._emit(); return false; }
+  },
+
   disconnect() {
     this.status = 'off';
     try { if (this.device && this.device.gatt.connected) this.device.gatt.disconnect(); } catch (e) { /* rien */ }

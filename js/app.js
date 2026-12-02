@@ -31,12 +31,12 @@ const ICON = {
 
 // ---------------- État persistant ----------------
 function defaultState() {
-  const weights = {}; const prog = {};
+  const weights = {}; const prog = {}; // pullV2 : migration traction assistée → tirage poulie haute
   Object.keys(EXERCISES).forEach((id) => { weights[id] = EXERCISES[id].start; prog[id] = { fails: 0, count: 0 }; });
   return {
     v: 1,
     settings: { barKg: 20, trapBarKg: 20, smallestPlate: 1.25, hrMax: 190, bodyKg: 84, age: 28, sheetUrl: '', vibrate: true },
-    weights, prog, records: {}, sessions: [], measures: [], queue: [], active: null
+    weights, prog, records: {}, sessions: [], measures: [], queue: [], active: null, pullV2: true
   };
 }
 let S = load();
@@ -45,7 +45,14 @@ function load() {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return defaultState();
     const d = JSON.parse(raw); const base = defaultState();
-    return { ...base, ...d, settings: { ...base.settings, ...(d.settings || {}) }, weights: { ...base.weights, ...(d.weights || {}) }, prog: { ...base.prog, ...(d.prog || {}) } };
+    const st = { ...base, ...d, settings: { ...base.settings, ...(d.settings || {}) }, weights: { ...base.weights, ...(d.weights || {}) }, prog: { ...base.prog, ...(d.prog || {}) }, records: { ...(d.records || {}) } };
+    if (!d.pullV2) {
+      // La traction assistée devient le tirage poulie haute : on repart du dernier poids noté, sans ancien record.
+      const last = (st.sessions || []).slice().reverse().find((s) => s.results && s.results.pull);
+      st.weights.pull = last ? last.results.pull[last.results.pull.length - 1].w : EXERCISES.pull.start;
+      delete st.records.pull; st.prog.pull = { fails: 0, count: 0 }; st.pullV2 = true;
+    }
+    return st;
   } catch (e) { console.error(e); return defaultState(); }
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast('Stockage plein : exporte une sauvegarde'); } }
@@ -111,6 +118,7 @@ function loadLabel(exId, w) {
   const ex = EXERCISES[exId];
   if (ex.kind === 'dumbbell') return '2 haltères de ' + fmt(w) + ' kg';
   if (ex.kind === 'assist') return 'Assistance ' + fmt(w) + ' kg';
+  if (ex.kind === 'machine') return fmt(w) + ' kg à la machine';
   return fmt(w) + ' kg';
 }
 
@@ -160,7 +168,8 @@ function viewTabs() {
 }
 function hrPill() {
   if (HR.live()) return '<span class="pill-hr" data-hr-pill>' + HEART + '<span data-hr>' + HR.bpm + '</span></span>';
-  if (HR.status === 'lost' || HR.status === 'connecting') return '<span class="pill-hr off" data-hr-pill>Montre : reconnexion…</span>';
+  if (HR.status === 'connecting') return '<span class="pill-hr off" data-hr-pill>Montre : connexion…</span>';
+  if (HR.status === 'lost') return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill style="color:#B91C1C">Reconnecter la montre</button>';
   return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill>Connecter la montre</button>';
 }
 
@@ -228,12 +237,14 @@ function viewPrep() {
     const C = { 20: '#2547D0', 15: '#D9531E', 10: '#141414', 5: '#5C5C58', 2.5: '#A7A6A1', 1.25: '#C9C8C3', 0.5: '#E2E1DC' };
     loadVis = '<div class="bar"><div class="sleeve"></div><div class="collar"></div>' + p.list.map((pl, i) => '<div class="plate" style="width:' + W[pl] + 'px;height:' + H[pl] + 'px;background:' + C[pl] + ';animation-delay:' + (i * 0.07) + 's"></div>').join('') + '<div class="end"></div></div>' +
       '<span class="small" style="font-weight:600;color:var(--ink2)">' + (p.side === 0 ? (ex.kind === 'trapbar' ? 'Trap bar seule' : 'Barre seule') + ' (' + fmt(barFor(ex)) + ' kg)' : (ex.kind === 'trapbar' ? 'Trap bar ' : 'Barre ') + fmt(barFor(ex)) + ' kg + ' + fmt(p.side) + ' kg de chaque côté (' + p.list.map(fmt).join(' + ') + ')') + (p.rest > 0.01 ? ' · arrondi' : '') + '</span>';
+  } else if (ex.kind === 'machine') {
+    loadVis = '<span class="small" style="font-weight:600;color:var(--ink2)">Règle la goupille de la pile sur ' + fmt(w) + ' kg (ou le plus proche).</span>';
   } else if (ex.kind === 'dumbbell') {
     loadVis = '<span class="small" style="font-weight:600;color:var(--ink2)">Un haltère de ' + fmt(w) + ' kg dans chaque main.</span>';
   } else {
     loadVis = '<span class="small" style="font-weight:600;color:var(--ink2)">Contrepoids de la machine. Moins d’assistance = plus dur : c’est ce chiffre qui doit baisser.</span>';
   }
-  const label = ex.kind === 'assist' ? 'Assistance' : ex.kind === 'dumbbell' ? 'Par haltère' : 'Charge à mettre';
+  const label = ex.kind === 'assist' ? 'Assistance' : ex.kind === 'dumbbell' ? 'Par haltère' : ex.kind === 'machine' ? 'Charge de la machine' : 'Charge à mettre';
   return '<div class="screen">' +
     '<div class="between"><button class="iconbtn" data-a="quit" aria-label="Quitter la séance">' + ICON.close + '</button><span class="tag">' + SESSIONS[a.type].stationOf[id] + '</span>' + hrPill() + '</div>' +
     '<div class="progress"><div style="width:' + (a.step / a.steps.length * 100).toFixed(1) + '%"></div></div>' +
@@ -330,6 +341,10 @@ function viewCardio() {
     '<div class="col"><span class="small muted" style="font-weight:600">Muscu terminée</span><h1>Rameur 4×4 aujourd’hui ?</h1></div>' +
     '<div class="card col" style="gap:6px"><span style="font-size:15px;font-weight:600">' + (reco ? 'Oui, conseillé.' : 'Pas nécessaire.') + '</span><span class="small" style="color:var(--ink2)">Tu as fait ' + done + ' séance' + (done > 1 ? 's' : '') + ' de 4×4 ces 7 derniers jours. L’objectif est 2 par semaine, pas plus, pour bien récupérer en déficit.</span></div>' +
     '<div class="card col" style="gap:6px"><span class="eyebrow" style="color:#C2410C">Station · rameur</span><span class="small" style="color:var(--ink2)">3 min facile, puis ' + effortsCount() + ' × (4 min à ' + zoneLow() + '–' + zoneHigh() + ' bpm + 3 min facile). Environ ' + Math.round((180 + effortsCount() * 420 - 180) / 60) + ' min.</span></div>' +
+    '<div class="tip"><span class="dot-n">1</span>Damper (manette de la roue) sur 3 à 5, pas plus</div>' +
+    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Jambes, puis buste, puis bras : 60 % de la force vient des jambes</div>' +
+    '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Prise souple, épaules basses, bras pliés seulement à la fin</div>' +
+    watchCard() + (HR.live() ? '' : '<span class="xs muted">Connecte la montre avant de lancer pour suivre ta zone. Sans elle, le rameur marche quand même.</span>') +
     '<div class="bottom" style="flex-direction:column"><button class="btn" data-a="rowerStart" style="' + (reco ? '' : 'background:var(--card);color:var(--ink);border:1px solid #E2E1DC;box-shadow:none') + '">Lancer le rameur</button><button class="btn ghost" data-a="rowerSkip" style="' + (reco ? '' : 'background:var(--ink);color:#fff;border:none') + '">Pas aujourd’hui</button></div>' +
     '</div>';
 }
@@ -358,7 +373,8 @@ function viewRower() {
     '<div class="between"><div class="row" style="gap:10px;color:var(--orange)">' + HEART.replace('width="14" height="14"', 'width="26" height="26"') + '<span class="num" style="font-size:50px;line-height:1;color:var(--ink)" data-hr>' + (HR.live() ? HR.bpm : '–') + '</span><span class="small muted" style="align-self:flex-end;padding-bottom:6px">bpm</span></div><span class="small" style="font-weight:600;color:var(--ink2)" data-hr-pct></span></div>' +
     '<div class="zonebar"><div class="target" style="left:' + zonePct(zoneLow()) + '%;width:' + (zonePct(zoneHigh()) - zonePct(zoneLow())).toFixed(1) + '%"></div><div class="marker" data-marker style="left:0%"></div></div>' +
     '<div class="between xs muted"><span>' + ZMIN + '</span><span style="font-weight:600;color:var(--orange-d)">Cible ' + zoneLow() + '–' + zoneHigh() + '</span><span>' + zoneMax() + '</span></div>' +
-    '<div class="zonetext" data-zone-text></div></div>' +
+    '<div class="zonetext" data-zone-text></div>' +
+    '<button class="btn small ghost" data-a="hrConnect" data-hr-reco style="display:none;color:var(--blue);align-self:flex-start">Reconnecter la montre</button></div>' +
     '<div class="bottom"><button class="btn ghost" style="flex:1" data-a="rowerPause">' + (r.paused ? 'Reprendre' : 'Pause') + '</button><button class="btn ghost" style="flex:1" data-a="rowerNext">Phase suivante</button><button class="btn" style="flex:1" data-a="rowerEnd">Terminer</button></div>' +
     '</div>';
 }
@@ -528,17 +544,18 @@ function rowerTick(now) {
   const ne = document.querySelector('[data-row-next]'); if (ne) ne.textContent = nxt ? 'puis ' + nxt.label.toLowerCase() + ' (' + mmss(nxt.dur) + ')' : 'dernière phase';
   const seg = document.querySelector('[data-seg="' + r.i + '"]'); if (seg) seg.style.width = (elapsed / ph.dur * 100).toFixed(1) + '%';
   const m = document.querySelector('[data-marker]'); const zt = document.querySelector('[data-zone-text]'); const pct = document.querySelector('[data-hr-pct]');
+  const reco = document.querySelector('[data-hr-reco]'); if (reco) reco.style.display = HR.live() || !HR.supported() ? 'none' : 'inline-flex';
   if (HR.live()) {
     if (m) m.style.left = zonePct(HR.bpm).toFixed(1) + '%';
     if (pct) pct.textContent = Math.round(HR.bpm / S.settings.hrMax * 100) + ' % FC max';
     let txt = 'Dans la zone · garde ce rythme', bg = '#FFF1E6', fg = '#9A3A12';
-    if (ph.type === 'warm') { txt = 'Échauffement : rame tranquille, l\u2019effort arrive'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    if (ph.type === 'warm') { txt = 'Échauffement : jambes, buste, bras, tranquille'; bg = '#EEF1FC'; fg = '#1A3399'; }
     else if (ph.type !== 'effort') { txt = 'Rame tranquille, récupère'; bg = '#EEF1FC'; fg = '#1A3399'; }
     else if (HR.bpm < zoneLow()) { txt = 'Accélère un peu'; bg = '#EEF1FC'; fg = '#1A3399'; }
     else if (HR.bpm > zoneHigh()) { txt = 'Lève un peu le pied'; bg = '#141414'; fg = '#FFFFFF'; }
     if (zt) { zt.textContent = txt; zt.style.background = bg; zt.style.color = fg; }
   } else if (zt) {
-    zt.textContent = ph.type === 'effort' ? 'Sans montre : tu dois pouvoir dire 2-3 mots, pas une phrase' : ph.type === 'warm' ? 'Échauffement : rame tranquille, l\u2019effort arrive' : 'Rame tranquille, récupère';
+    zt.textContent = ph.type === 'effort' ? 'Sans montre : tu dois pouvoir dire 2-3 mots, pas une phrase' : ph.type === 'warm' ? 'Échauffement : jambes, buste, bras, tranquille' : 'Rame tranquille, récupère';
     zt.style.background = '#F1F0EC'; zt.style.color = '#3A3A37';
     if (pct) pct.textContent = '';
   }
@@ -567,7 +584,13 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) { /* refusé : pas grave */ }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (A()) keepAwake(true); flushQueue(); tick(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (A()) keepAwake(true);
+    if (HR.device && HR.status !== 'on') HR.reconnect();
+    flushQueue(); tick();
+  }
+});
 
 function startRest(seconds) {
   const a = A(); a.screen = 'rest'; a.restTotal = seconds; a.restEndAt = Date.now() + seconds * 1000; restBuzzed = false;

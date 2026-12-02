@@ -26,8 +26,8 @@ const EXERCISES = {
     tips: ['Fessiers et abdos serrés', 'Barre qui monte au ras du visage', 'Tête qui passe sous la barre en haut']
   },
   pull: {
-    name: 'Traction assistée', kind: 'assist', reps: 8, sets: 3, rest: 90, start: 40, inc: 5, lower: false,
-    tips: ['Commence bras tendus', 'Tire les coudes vers les poches', 'Menton au-dessus de la barre']
+    name: 'Tirage poulie haute', kind: 'machine', reps: 8, sets: 3, rest: 90, start: 30, inc: 2.5, lower: false,
+    tips: ['Cuisses bloquées sous les boudins', 'Tire les coudes vers les hanches', 'Poitrine vers la barre, sans te balancer']
   },
   split: {
     name: 'Fentes bulgares', kind: 'dumbbell', reps: 8, sets: 3, rest: 60, start: 6, inc: 2, lower: true, perSide: true,
@@ -50,11 +50,11 @@ const SESSIONS = {
     label: 'Séance B',
     stations: [
       { name: 'Station 1 · barre', note: 'Soulevé de terre puis militaire', ex: ['deadlift', 'ohp'] },
-      { name: 'Station 2 · machine à tractions', note: 'Prends haltères et banc', ex: ['pull', 'split'] },
+      { name: 'Station 2 · poulie haute', note: 'Puis haltères et banc', ex: ['pull', 'split'] },
       { name: 'Station 3 · cardio', note: 'Rameur puis sauna', ex: [] }
     ],
     steps: [['deadlift', 1], ['deadlift', 2], ['ohp', 1], ['ohp', 2], ['ohp', 3], ['pull', 1], ['pull', 2], ['pull', 3], ['split', 1], ['split', 2], ['split', 3]],
-    stationOf: { deadlift: 'Station 1 · barre', ohp: 'Station 1 · barre', pull: 'Station 2 · machine', split: 'Station 2 · machine' }
+    stationOf: { deadlift: 'Station 1 · barre', ohp: 'Station 1 · barre', pull: 'Station 2 · poulie haute', split: 'Station 2 · haltères + banc' }
   }
 };
 
@@ -125,15 +125,17 @@ const FIGURES = {
       _dot(132, 70, 15, _PLATE, [132, 121, 121, 132, 132], [70, 14, 14, 70, 70], d, kt, ' fill-opacity=".9"');
   },
   pull: function () {
-    const d = 2.6, kt = '0;0.4;0.5;0.9;1';
-    const a = '118,30 118,56 118,82', b = '118,30 102,40 120,46';
-    return '<line x1="70" y1="28" x2="170" y2="28" stroke="#8E8D88" stroke-width="6" stroke-linecap="round"/>' +
-      '<line x1="190" y1="20" x2="190" y2="205" stroke="#E2E1DC" stroke-width="6" stroke-linecap="round"/>' +
+    // Tirage poulie haute, assis, vu de côté : bras tendus en haut, puis barre vers le haut de la poitrine.
+    const d = 2.6, kt = '0;0.35;0.5;0.85;1';
+    const a = '114,92 112,60 110,30', b = '114,92 102,120 126,92';
+    return '<line x1="110" y1="2" x2="110" y2="10" stroke="#8E8D88" stroke-width="4"/>' +
+      '<line x1="110" y1="8" x2="110" y2="30" stroke="#8E8D88" stroke-width="2">' + _anim('x2', [110, 126, 126, 110, 110], d, kt) + _anim('y2', [30, 92, 92, 30, 30], d, kt) + '</line>' +
+      '<rect x="86" y="150" width="50" height="9" rx="4" fill="#C9C8C3"/>' +
+      '<line x1="110" y1="159" x2="110" y2="201" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
+      _GROUND + '<circle cx="142" cy="138" r="7" fill="#C9C8C3"/>' +
+      _line('168,198 152,198 150,150 110,148 114,92', 9) + _dot(117, 72, 13, '#141414') +
       _line(a, 7, [a, b, b, a, a], d, kt) +
-      '<g><animateTransform attributeName="transform" type="translate" dur="' + d + 's" repeatCount="indefinite" keyTimes="' + kt + '" values="0 0;0 -36;0 -36;0 0;0 0"/>' +
-      _line('118,82 116,136 142,160 120,180', 9) + _dot(132, 70, 13, '#141414') +
-      '<rect x="112" y="166" width="54" height="9" rx="4" fill="#C9C8C3"/>' +
-      '<line x1="160" y1="170" x2="190" y2="170" stroke="#C9C8C3" stroke-width="5"/></g>';
+      _dot(110, 30, 7, _PLATE, [110, 126, 126, 110, 110], [30, 92, 92, 30, 30], d, kt);
   },
   split: function () {
     const d = 3, kt = '0;0.45;0.55;0.8;1';
@@ -152,7 +154,7 @@ const FIGURES = {
 
 function figureSvg(exId, size) {
   const s = size || 164;
-  const vb = exId === 'ohp' || exId === 'pull' ? '0 -8 240 228' : '0 0 240 220';
+  const vb = exId === 'ohp' ? '0 -8 240 228' : '0 0 240 220';
   return '<svg width="' + s + '" height="' + Math.round(s * 220 / 240) + '" viewBox="' + vb + '" role="img" aria-label="Silhouette : ' +
     EXERCISES[exId].name + '">' + FIGURES[exId]() + '</svg>';
 }

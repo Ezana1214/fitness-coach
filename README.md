@@ -39,12 +39,11 @@ Les onglets **Séries**, **Séances** et **Mensurations** se créent tout seuls.
 - Deux séances ratées de suite : −10 %.
 - 3 premières séances de chaque exercice : montée plus rapide pour trouver ta vraie charge.
 - Toutes les 8 semaines : semaine légère (une série en moins, charges réduites).
-- Traction assistée : c'est l'**assistance** qui baisse quand tu progresses.
 
 ## Repos
 
 Un exercice après l'autre, toutes ses séries d'affilée.
 
 - 2 min après squat et soulevé de terre.
-- 90 s pour couché, rowing, militaire et tractions assistées.
+- 90 s pour couché, rowing, militaire et tirage poulie haute.
 - 60 s pour les fentes bulgares.
