@@ -238,10 +238,28 @@ function viewPrep() {
     '<div class="between"><button class="iconbtn" data-a="quit" aria-label="Quitter la séance">' + ICON.close + '</button><span class="tag">' + SESSIONS[a.type].stationOf[id] + '</span>' + hrPill() + '</div>' +
     '<div class="progress"><div style="width:' + (a.step / a.steps.length * 100).toFixed(1) + '%"></div></div>' +
     '<div class="between" style="align-items:flex-end"><div class="col" style="gap:2px"><h1 style="font-size:28px">' + ex.name + '</h1><span class="small muted" style="font-size:14px">Série ' + n + ' / ' + total + ' · ' + ex.reps + ' reps' + (ex.perSide ? ' par jambe' : '') + (a.deload ? ' · semaine légère' : '') + '</span></div><span class="xs muted" style="font-weight:600;padding-bottom:3px">Exercice ' + exIndex + ' / ' + exCount + '</span></div>' +
+    swapHtml(id, n) +
     '<div class="figure">' + figureSvg(id, 164) + '</div>' + tips +
     '<div class="card big col" style="gap:10px"><div class="between"><button class="step" data-a="load" data-v="-1" aria-label="Moins">−</button><div class="col" style="align-items:center;gap:0"><span class="eyebrow xs muted" style="font-size:11px">' + label + '</span><span class="weight">' + fmt(w) + '<small> kg</small></span></div><button class="step" data-a="load" data-v="1" aria-label="Plus">+</button></div>' + loadVis + '</div>' +
     '<div class="bottom"><button class="btn ghost" style="flex:1;font-size:14px" data-a="video">Voir une vidéo</button><button class="btn" style="flex:2" data-a="setDone">Série faite</button></div>' +
     '</div>';
+}
+
+// Choisir un autre exercice si la station est occupée (seulement avant la 1re série de l'exercice).
+function swapOptions() {
+  const a = A();
+  const cur = a.steps[a.step][0];
+  return a.steps.slice(a.step).map((s) => s[0]).filter((v, i, arr) => arr.indexOf(v) === i && v !== cur && !(a.results[v] || []).length);
+}
+function swapHtml(id, n) {
+  const a = A();
+  if ((a.results[id] || []).length) return '';
+  const opts = swapOptions();
+  if (!opts.length) return '';
+  if (!view.pickEx) return '<button class="btn link" data-a="pickEx" style="align-self:flex-start;margin:-6px 0 -6px">Station occupée ? Changer d\u2019exercice</button>';
+  return '<div class="card col" style="gap:8px;animation:fadeUp .3s ease both"><span style="font-weight:700">Faire plutôt :</span>' +
+    opts.map((o) => '<button class="btn ghost" style="height:52px;text-align:left;padding:0 16px;display:flex;justify-content:space-between;align-items:center" data-a="swapEx" data-v="' + o + '"><span>' + EXERCISES[o].name + '</span><span class="xs muted">' + (SESSIONS[a.type].stationOf[o] || '') + '</span></button>').join('') +
+    '<button class="btn link" data-a="pickEx" style="align-self:flex-start">Annuler</button></div>';
 }
 
 // ---------------- Écran : ressenti ----------------
@@ -568,6 +586,14 @@ const actions = {
     if (doneSets) actions.finish(); else { S.active = null; save(); keepAwake(false); view.tab = 'home'; render(true); }
   },
   showTips() { A().showTips = true; save(); rerender(); },
+  pickEx() { view.pickEx = !view.pickEx; rerender(); },
+  swapEx(v) {
+    const a = A();
+    const done = a.steps.slice(0, a.step), rest = a.steps.slice(a.step);
+    a.steps = done.concat(rest.filter((s) => s[0] === v), rest.filter((s) => s[0] !== v));
+    a.showTips = true; view.pickEx = false; save(); render(true);
+    toast(EXERCISES[v].name + ' en premier, l\u2019autre viendra après');
+  },
   load(v) {
     const a = A(); const [id] = curStep(); const ex = EXERCISES[id];
     const st = ex.kind === 'barbell' || ex.kind === 'trapbar' ? plateStep() : ex.inc;
@@ -577,7 +603,7 @@ const actions = {
     const [id] = curStep();
     window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(EXERCISES[id].name + ' technique'), '_blank', 'noopener');
   },
-  setDone() { const a = A(); a.screen = 'feedback'; a.feel = null; a.reps = null; save(); render(true); },
+  setDone() { view.pickEx = false; const a = A(); a.screen = 'feedback'; a.feel = null; a.reps = null; save(); render(true); },
   reps(v) { const a = A(); const [id] = curStep(); const cur = a.reps === null ? EXERCISES[id].reps : a.reps; a.reps = Math.max(0, cur + Number(v)); if (a.reps < EXERCISES[id].reps && !a.feel) a.feel = 'rate'; save(); rerender(); },
   feel(v) { A().feel = v; save(); rerender(); },
   validate() {
