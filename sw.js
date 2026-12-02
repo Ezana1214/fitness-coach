@@ -1,6 +1,6 @@
 // Cache hors-ligne : l'app reste utilisable à la salle même sans réseau.
-const CACHE = 'fitness-coach-v5';
-const FILES = ['./', 'index.html', 'css/app.css?v=5', 'js/data.js?v=5', 'js/hr.js?v=5', 'js/app.js?v=5', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'fitness-coach-v6';
+const FILES = ['./', 'index.html', 'css/app.css?v=6', 'js/data.js?v=6', 'js/hr.js?v=6', 'js/app.js?v=6', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

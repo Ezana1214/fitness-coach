@@ -41,7 +41,7 @@ const SESSIONS = {
     label: 'Séance A',
     stations: [
       { name: 'Station 1 · rack + banc', note: '1 barre, tu ne bouges pas', ex: ['squat', 'bench', 'row'] },
-      { name: 'Station 2 · cardio', note: 'Rameur puis sauna', ex: [] }
+      { name: 'Station 2 · cardio', note: 'Tapis puis sauna', ex: [] }
     ],
     steps: [['squat', 1], ['squat', 2], ['squat', 3], ['bench', 1], ['bench', 2], ['bench', 3], ['row', 1], ['row', 2], ['row', 3]],
     stationOf: { squat: 'Station 1 · rack, ne bouge pas', bench: 'Station 1 · rack, ne bouge pas', row: 'Station 1 · rack, ne bouge pas' }
@@ -51,7 +51,7 @@ const SESSIONS = {
     stations: [
       { name: 'Station 1 · barre', note: 'Soulevé de terre puis militaire', ex: ['deadlift', 'ohp'] },
       { name: 'Station 2 · poulie haute', note: 'Puis haltères et banc', ex: ['pull', 'split'] },
-      { name: 'Station 3 · cardio', note: 'Rameur puis sauna', ex: [] }
+      { name: 'Station 3 · cardio', note: 'Tapis puis sauna', ex: [] }
     ],
     steps: [['deadlift', 1], ['deadlift', 2], ['ohp', 1], ['ohp', 2], ['ohp', 3], ['pull', 1], ['pull', 2], ['pull', 3], ['split', 1], ['split', 2], ['split', 3]],
     stationOf: { deadlift: 'Station 1 · barre', ohp: 'Station 1 · barre', pull: 'Station 2 · poulie haute', split: 'Station 2 · haltères + banc' }

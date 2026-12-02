@@ -1,6 +1,6 @@
 # Fitness Coach
 
-Webapp perso pour suivre le programme salle **Phase 1** (perte de gras + force) : séances A/B, technique avec silhouettes animées, charge et disques à mettre, ressenti après chaque série, progression automatique, repos chronométrés, rameur 4×4 avec fréquence cardiaque en direct, sauna, bilan, historique et mensurations.
+Webapp perso pour suivre le programme salle **Phase 1** (perte de gras + force) : séances A/B, technique avec silhouettes animées, charge et disques à mettre, ressenti après chaque série, progression automatique, repos chronométrés, tapis 4×4 en pente avec fréquence cardiaque en direct, sauna, bilan, historique et mensurations.
 
 Tout est stocké dans le navigateur du téléphone, avec une copie automatique optionnelle dans un Google Sheet.
 

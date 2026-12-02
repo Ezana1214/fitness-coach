@@ -187,7 +187,7 @@ function viewHome() {
       return '<div class="list-item"><span class="badge-n">' + (j + 1) + '</span><span class="grow" style="font-size:15px;font-weight:500">' + ex.name +
         '</span><span class="small muted">' + ex.sets + ' × ' + ex.reps + (ex.perSide ? '/jambe' : '') + ' · ' + loadLabel(id, S.weights[id]).replace('Assistance ', 'assist. ').replace('2 haltères de ', '2×') + '</span></div>';
     }).join('');
-    const cardio = !st.ex.length ? '<div class="list-item"><span class="grow" style="font-size:15px;font-weight:500">Rameur 4×4</span><span class="small muted">' + zoneLow() + '–' + zoneHigh() + ' bpm</span></div><div class="list-item"><span class="grow" style="font-size:15px;font-weight:500">Sauna</span><span class="small muted">15 min</span></div>' : '';
+    const cardio = !st.ex.length ? '<div class="list-item"><span class="grow" style="font-size:15px;font-weight:500">Tapis 4×4 en pente</span><span class="small muted">' + zoneLow() + '–' + zoneHigh() + ' bpm</span></div><div class="list-item"><span class="grow" style="font-size:15px;font-weight:500">Sauna</span><span class="small muted">15 min</span></div>' : '';
     stations += '<div class="card' + (i === 0 ? ' big' : '') + '" style="animation:fadeUp .5s ' + (0.06 + i * 0.06) + 's ease both"><div class="between"><span class="eyebrow" style="color:' + (st.ex.length ? 'var(--blue)' : '#C2410C') + '">' + st.name + '</span><span class="xs muted">' + st.note + '</span></div>' + rows + cardio + '</div>';
   });
   const lastWaist = S.measures.filter((m) => m.waist).slice(-1)[0];
@@ -338,25 +338,25 @@ function viewCardio() {
   const done = rowersLast7d();
   const reco = done < 2;
   return '<div class="screen">' +
-    '<div class="col"><span class="small muted" style="font-weight:600">Muscu terminée</span><h1>Rameur 4×4 aujourd’hui ?</h1></div>' +
+    '<div class="col"><span class="small muted" style="font-weight:600">Muscu terminée</span><h1>Tapis 4×4 aujourd’hui ?</h1></div>' +
     '<div class="card col" style="gap:6px"><span style="font-size:15px;font-weight:600">' + (reco ? 'Oui, conseillé.' : 'Pas nécessaire.') + '</span><span class="small" style="color:var(--ink2)">Tu as fait ' + done + ' séance' + (done > 1 ? 's' : '') + ' de 4×4 ces 7 derniers jours. L’objectif est 2 par semaine, pas plus, pour bien récupérer en déficit.</span></div>' +
-    '<div class="card col" style="gap:6px"><span class="eyebrow" style="color:#C2410C">Station · rameur</span><span class="small" style="color:var(--ink2)">3 min facile, puis ' + effortsCount() + ' × (4 min à ' + zoneLow() + '–' + zoneHigh() + ' bpm + 3 min facile). Environ ' + Math.round((180 + effortsCount() * 420 - 180) / 60) + ' min.</span></div>' +
-    '<div class="tip"><span class="dot-n">1</span>Damper (manette de la roue) sur 3 à 5, pas plus</div>' +
-    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Jambes, puis buste, puis bras : 60 % de la force vient des jambes</div>' +
-    '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Prise souple, épaules basses, bras pliés seulement à la fin</div>' +
-    watchCard() + (HR.live() ? '' : '<span class="xs muted">Connecte la montre avant de lancer pour suivre ta zone. Sans elle, le rameur marche quand même.</span>') +
-    '<div class="bottom" style="flex-direction:column"><button class="btn" data-a="rowerStart" style="' + (reco ? '' : 'background:var(--card);color:var(--ink);border:1px solid #E2E1DC;box-shadow:none') + '">Lancer le rameur</button><button class="btn ghost" data-a="rowerSkip" style="' + (reco ? '' : 'background:var(--ink);color:#fff;border:none') + '">Pas aujourd’hui</button></div>' +
+    '<div class="card col" style="gap:6px"><span class="eyebrow" style="color:#C2410C">Station · tapis de course</span><span class="small" style="color:var(--ink2)">3 min de marche à plat, puis ' + effortsCount() + ' × (4 min en pente à ' + zoneLow() + '–' + zoneHigh() + ' bpm + 3 min de marche à plat). Environ ' + Math.round((180 + effortsCount() * 420 - 180) / 60) + ' min.</span></div>' +
+    '<div class="tip"><span class="dot-n">1</span>Effort en pente : 10 à 12 %, marche rapide (5,5-7 km/h)</div>' +
+    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Ne te tiens pas aux poignées : bras libres</div>' +
+    '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Trottine seulement si la pente ne suffit pas à atteindre ta zone</div>' +
+    watchCard() + (HR.live() ? '' : '<span class="xs muted">Connecte la montre avant de lancer pour suivre ta zone. Sans elle, le 4×4 marche quand même.</span>') +
+    '<div class="bottom" style="flex-direction:column"><button class="btn" data-a="rowerStart" style="' + (reco ? '' : 'background:var(--card);color:var(--ink);border:1px solid #E2E1DC;box-shadow:none') + '">Lancer le tapis</button><button class="btn ghost" data-a="rowerSkip" style="' + (reco ? '' : 'background:var(--ink);color:#fff;border:none') + '">Pas aujourd’hui</button></div>' +
     '</div>';
 }
 function effortsCount() { return weekNumber() <= 2 ? 3 : 4; }
 
-// ---------------- Écran : rameur ----------------
+// ---------------- Écran : tapis de course (4×4 en pente) ----------------
 function rowerPhases() {
-  const ph = [{ type: 'warm', dur: 180, label: 'Échauffement' }];
+  const ph = [{ type: 'warm', dur: 180, label: 'Échauffement à plat' }];
   const n = effortsCount();
   for (let i = 1; i <= n; i++) {
-    ph.push({ type: 'effort', dur: 240, label: 'Effort ' + i + ' / ' + n, n: i });
-    if (i < n) ph.push({ type: 'rec', dur: 180, label: 'Récupération' });
+    ph.push({ type: 'effort', dur: 240, label: 'Effort en pente ' + i + ' / ' + n, n: i });
+    if (i < n) ph.push({ type: 'rec', dur: 180, label: 'Récupération à plat' });
   }
   ph.push({ type: 'cool', dur: 120, label: 'Retour au calme' });
   return ph;
@@ -366,7 +366,7 @@ function viewRower() {
   const segs = r.phases.map((p, i) => '<div style="flex:' + p.dur + ';background:' + (i < r.i ? '#141414' : p.type === 'effort' ? '#F6DCCB' : 'var(--line)') + '"><div data-seg="' + i + '" style="width:' + (i < r.i ? 0 : 0) + '%"></div></div>').join('');
   const isEffort = ph.type === 'effort';
   return '<div class="screen">' +
-    '<div class="between"><span class="tag orange">Station · rameur</span><span class="small" style="font-weight:700;color:var(--ink2)">' + ph.label + '</span></div>' +
+    '<div class="between"><span class="tag orange">Station · tapis</span><span class="small" style="font-weight:700;color:var(--ink2)">' + ph.label + '</span></div>' +
     '<div class="segs">' + segs + '</div>' +
     '<div class="col" style="align-items:center;gap:2px;padding-top:4px"><span class="eyebrow" style="color:' + (isEffort ? '#C2410C' : 'var(--blue)') + ';font-size:13px">' + (isEffort ? 'Effort' : ph.type === 'warm' ? 'Échauffement' : ph.type === 'cool' ? 'Calme' : 'Récupération') + '</span><span class="timer xl" data-row-timer>0:00</span><span class="small muted" data-row-next></span></div>' +
     '<div class="card big col" style="gap:14px;padding:20px">' +
@@ -474,7 +474,7 @@ function viewSettings() {
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Matériel de ta salle</span><div class="grid2">' + num('barKg', 'Barre (kg)') + num('trapBarKg', 'Trap bar (kg)') +
     '<label class="field">Plus petit disque<select data-s="smallestPlate">' + [0.5, 1.25, 2.5].map((p) => '<option value="' + p + '"' + (st.smallestPlate === p ? ' selected' : '') + '>' + fmt(p) + ' kg</option>').join('') + '</select></label></div>' +
     '<span class="xs muted">Sans disques de 1,25 kg, la plus petite hausse sera de 5 kg. Les petits disques de 0,5 kg permettent +1 kg au militaire.</span></div>' +
-    '<div class="card col" style="gap:12px"><span style="font-weight:700">Toi</span><div class="grid2">' + num('hrMax', 'FC max (bpm)') + num('bodyKg', 'Poids par défaut (kg)') + num('age', 'Âge') + '</div><span class="xs muted">Zone cible du 4×4 : ' + zoneLow() + '–' + zoneHigh() + ' bpm (90–95 % de ta FC max). Si tu dépasses souvent ' + st.hrMax + ' au rameur, mets ta vraie valeur.</span></div>' +
+    '<div class="card col" style="gap:12px"><span style="font-weight:700">Toi</span><div class="grid2">' + num('hrMax', 'FC max (bpm)') + num('bodyKg', 'Poids par défaut (kg)') + num('age', 'Âge') + '</div><span class="xs muted">Zone cible du 4×4 : ' + zoneLow() + '–' + zoneHigh() + ' bpm (90–95 % de ta FC max). Si tu dépasses souvent ' + st.hrMax + ' au tapis, mets ta vraie valeur.</span></div>' +
     '<div class="card col" style="gap:10px"><span style="font-weight:700">Montre</span>' + (HR.supported() ? '<span class="small muted">Lance Heart for Bluetooth sur la montre, puis appuie sur Connecter et choisis-la dans la liste.</span><div class="row"><button class="btn small" data-a="hrConnect">' + (HR.live() ? 'Connectée : ' + HR.bpm + ' bpm' : 'Connecter / tester') + '</button>' + (HR.status !== 'off' ? '<button class="btn small ghost" data-a="hrOff">Déconnecter</button>' : '') + '</div>' + (view.hrHelp && !HR.live() ? hrHelp() : '') : '<span class="small muted">Ce navigateur ne gère pas le Bluetooth. Ouvre l’app dans Chrome sur Android.</span>') +
     '<label class="row small" style="font-weight:600"><input type="checkbox" data-s="vibrate"' + (st.vibrate ? ' checked' : '') + ' style="width:22px;height:22px"> Vibrer à la fin des repos et des phases</label></div>' +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Charges actuelles</span><span class="xs muted">Corrige ici si une charge ne te convient pas.</span><div class="grid2">' + weights + '</div></div>' +
@@ -549,13 +549,13 @@ function rowerTick(now) {
     if (m) m.style.left = zonePct(HR.bpm).toFixed(1) + '%';
     if (pct) pct.textContent = Math.round(HR.bpm / S.settings.hrMax * 100) + ' % FC max';
     let txt = 'Dans la zone · garde ce rythme', bg = '#FFF1E6', fg = '#9A3A12';
-    if (ph.type === 'warm') { txt = 'Échauffement : jambes, buste, bras, tranquille'; bg = '#EEF1FC'; fg = '#1A3399'; }
-    else if (ph.type !== 'effort') { txt = 'Rame tranquille, récupère'; bg = '#EEF1FC'; fg = '#1A3399'; }
-    else if (HR.bpm < zoneLow()) { txt = 'Accélère un peu'; bg = '#EEF1FC'; fg = '#1A3399'; }
-    else if (HR.bpm > zoneHigh()) { txt = 'Lève un peu le pied'; bg = '#141414'; fg = '#FFFFFF'; }
+    if (ph.type === 'warm') { txt = 'Échauffement : marche à plat, environ 5 km/h'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    else if (ph.type !== 'effort') { txt = 'Reviens à plat, marche lente'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    else if (HR.bpm < zoneLow()) { txt = 'Monte la pente ou accélère un peu'; bg = '#EEF1FC'; fg = '#1A3399'; }
+    else if (HR.bpm > zoneHigh()) { txt = 'Baisse un peu la pente ou la vitesse'; bg = '#141414'; fg = '#FFFFFF'; }
     if (zt) { zt.textContent = txt; zt.style.background = bg; zt.style.color = fg; }
   } else if (zt) {
-    zt.textContent = ph.type === 'effort' ? 'Sans montre : tu dois pouvoir dire 2-3 mots, pas une phrase' : ph.type === 'warm' ? 'Échauffement : jambes, buste, bras, tranquille' : 'Rame tranquille, récupère';
+    zt.textContent = ph.type === 'effort' ? 'Pente 10-12 % : tu dois pouvoir dire 2-3 mots, pas une phrase' : ph.type === 'warm' ? 'Échauffement : marche à plat, environ 5 km/h' : 'Reviens à plat, marche lente';
     zt.style.background = '#F1F0EC'; zt.style.color = '#3A3A37';
     if (pct) pct.textContent = '';
   }
