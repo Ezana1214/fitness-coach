@@ -168,9 +168,9 @@ function viewTabs() {
 }
 function hrPill() {
   if (HR.live()) return '<span class="pill-hr" data-hr-pill>' + HEART + '<span data-hr>' + HR.bpm + '</span></span>';
-  if (HR.status === 'connecting') return '<span class="pill-hr off" data-hr-pill>Montre : connexion…</span>';
-  if (HR.status === 'lost') return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill style="color:#B91C1C">Reconnecter la montre</button>';
-  return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill>Connecter la montre</button>';
+  if (HR.status === 'connecting') return '<span class="pill-hr off" data-hr-pill>Capteur : connexion…</span>';
+  if (HR.status === 'lost') return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill style="color:#B91C1C">Reconnecter le capteur</button>';
+  return '<button class="pill-hr off" data-a="hrConnect" data-hr-pill>Connecter le capteur</button>';
 }
 
 // ---------------- Écran : accueil ----------------
@@ -206,18 +206,18 @@ function viewHome() {
 }
 function watchCard() {
   const on = HR.live();
-  const status = !HR.supported() ? 'Bluetooth indisponible dans ce navigateur' : on ? 'Connectée · FC en direct' : HR.status === 'lost' ? 'Connexion perdue · reconnexion…' : HR.status === 'connecting' ? 'Connexion…' : 'Lance Heart for Bluetooth sur la montre';
-  return '<div class="card row"><span class="ping' + (on ? ' on' : '') + '"><i></i></span><div class="col grow" style="gap:2px"><span style="font-size:14px;font-weight:600">Galaxy Watch7</span><span class="xs muted" data-watch-status>' + status + '</span></div>' +
+  const status = !HR.supported() ? 'Bluetooth indisponible dans ce navigateur' : on ? 'Connectée · FC en direct' : HR.status === 'lost' ? 'Connexion perdue · reconnexion…' : HR.status === 'connecting' ? 'Connexion…' : 'Bouton du CIRQA 3 s (LED jaune), puis Connecter';
+  return '<div class="card row"><span class="ping' + (on ? ' on' : '') + '"><i></i></span><div class="col grow" style="gap:2px"><span style="font-size:14px;font-weight:600">' + esc((HR.device && HR.device.name) || S.settings.hrName || 'Garmin CIRQA') + '</span><span class="xs muted" data-watch-status>' + status + '</span></div>' +
     (on ? '<span class="num" style="font-size:18px;color:var(--blue)"><span data-hr>' + HR.bpm + '</span> bpm</span>' : (HR.supported() ? '<button class="btn small ghost" data-a="hrConnect" style="color:var(--blue)">Connecter</button>' : '')) + '</div>' +
     (view.hrHelp && !on ? hrHelp() : '');
 }
 function hrHelp() {
-  return '<div class="card col" style="gap:8px;animation:fadeUp .35s ease both"><span style="font-weight:700">La montre n\u2019apparaît pas ?</span>' +
-    '<div class="tip"><span class="dot-n">1</span>Sur la montre, ouvre Heart for Bluetooth et lance l\u2019activité. Garde l\u2019app à l\u2019écran.</div>' +
-    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Attends que ta FC s\u2019affiche et soit stable sur la montre (écran Connexion : 1/1, pas 1/0).</div>' +
+  return '<div class="card col" style="gap:8px;animation:fadeUp .35s ease both"><span style="font-weight:700">Le capteur n\u2019apparaît pas ?</span>' +
+    '<div class="tip"><span class="dot-n">1</span>Garmin Connect → ton CIRQA → Santé et bien-être → Diffuser la fréquence cardiaque : active « Contrôle de l\u2019appareil ».</div>' +
+    '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Maintiens le bouton du CIRQA 3 secondes, jusqu\u2019à ce que la LED clignote en jaune : il diffuse.</div>' +
     '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Sur le téléphone : Bluetooth et Localisation activés, et Chrome autorisé pour « Appareils à proximité ».</div>' +
     '<div class="row" style="flex-wrap:wrap"><button class="btn small" data-a="hrConnect">Réessayer</button><button class="btn small ghost" data-a="hrConnect" data-v="all">Voir tous les appareils</button></div>' +
-    '<span class="xs muted">« Voir tous les appareils » liste tout ce qui est autour : choisis le nom de ta montre.</span></div>';
+    '<span class="xs muted">« Voir tous les appareils » liste tout ce qui est autour : choisis le nom de ton CIRQA.</span></div>';
 }
 function zoneLow() { return Math.round(S.settings.hrMax * 0.9); }
 function zoneHigh() { return Math.round(S.settings.hrMax * 0.95); }
@@ -344,7 +344,7 @@ function viewCardio() {
     '<div class="tip"><span class="dot-n">1</span>Effort en pente : 10 à 12 %, marche rapide (5,5-7 km/h)</div>' +
     '<div class="tip" style="animation-delay:.08s"><span class="dot-n">2</span>Ne te tiens pas aux poignées : bras libres</div>' +
     '<div class="tip" style="animation-delay:.16s"><span class="dot-n">3</span>Trottine seulement si la pente ne suffit pas à atteindre ta zone</div>' +
-    watchCard() + (HR.live() ? '' : '<span class="xs muted">Connecte la montre avant de lancer pour suivre ta zone. Sans elle, le 4×4 marche quand même.</span>') +
+    watchCard() + (HR.live() ? '' : '<span class="xs muted">Mets le CIRQA au biceps, lance la diffusion (bouton 3 s) et connecte-le avant de commencer. Sans elle, le 4×4 marche quand même.</span>') +
     '<div class="bottom" style="flex-direction:column"><button class="btn" data-a="rowerStart" style="' + (reco ? '' : 'background:var(--card);color:var(--ink);border:1px solid #E2E1DC;box-shadow:none') + '">Lancer le tapis</button><button class="btn ghost" data-a="rowerSkip" style="' + (reco ? '' : 'background:var(--ink);color:#fff;border:none') + '">Pas aujourd’hui</button></div>' +
     '</div>';
 }
@@ -374,7 +374,7 @@ function viewRower() {
     '<div class="zonebar"><div class="target" style="left:' + zonePct(zoneLow()) + '%;width:' + (zonePct(zoneHigh()) - zonePct(zoneLow())).toFixed(1) + '%"></div><div class="marker" data-marker style="left:0%"></div></div>' +
     '<div class="between xs muted"><span>' + ZMIN + '</span><span style="font-weight:600;color:var(--orange-d)">Cible ' + zoneLow() + '–' + zoneHigh() + '</span><span>' + zoneMax() + '</span></div>' +
     '<div class="zonetext" data-zone-text></div>' +
-    '<button class="btn small ghost" data-a="hrConnect" data-hr-reco style="display:none;color:var(--blue);align-self:flex-start">Reconnecter la montre</button></div>' +
+    '<button class="btn small ghost" data-a="hrConnect" data-hr-reco style="display:none;color:var(--blue);align-self:flex-start">Reconnecter le capteur</button></div>' +
     '<div class="bottom"><button class="btn ghost" style="flex:1" data-a="rowerPause">' + (r.paused ? 'Reprendre' : 'Pause') + '</button><button class="btn ghost" style="flex:1" data-a="rowerNext">Phase suivante</button><button class="btn" style="flex:1" data-a="rowerEnd">Terminer</button></div>' +
     '</div>';
 }
@@ -475,7 +475,7 @@ function viewSettings() {
     '<label class="field">Plus petit disque<select data-s="smallestPlate">' + [0.5, 1.25, 2.5].map((p) => '<option value="' + p + '"' + (st.smallestPlate === p ? ' selected' : '') + '>' + fmt(p) + ' kg</option>').join('') + '</select></label></div>' +
     '<span class="xs muted">Sans disques de 1,25 kg, la plus petite hausse sera de 5 kg. Les petits disques de 0,5 kg permettent +1 kg au militaire.</span></div>' +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Toi</span><div class="grid2">' + num('hrMax', 'FC max (bpm)') + num('bodyKg', 'Poids par défaut (kg)') + num('age', 'Âge') + '</div><span class="xs muted">Zone cible du 4×4 : ' + zoneLow() + '–' + zoneHigh() + ' bpm (90–95 % de ta FC max). Si tu dépasses souvent ' + st.hrMax + ' au tapis, mets ta vraie valeur.</span></div>' +
-    '<div class="card col" style="gap:10px"><span style="font-weight:700">Montre</span>' + (HR.supported() ? '<span class="small muted">Lance Heart for Bluetooth sur la montre, puis appuie sur Connecter et choisis-la dans la liste.</span><div class="row"><button class="btn small" data-a="hrConnect">' + (HR.live() ? 'Connectée : ' + HR.bpm + ' bpm' : 'Connecter / tester') + '</button>' + (HR.status !== 'off' ? '<button class="btn small ghost" data-a="hrOff">Déconnecter</button>' : '') + '</div>' + (view.hrHelp && !HR.live() ? hrHelp() : '') : '<span class="small muted">Ce navigateur ne gère pas le Bluetooth. Ouvre l’app dans Chrome sur Android.</span>') +
+    '<div class="card col" style="gap:10px"><span style="font-weight:700">Capteur cardio</span>' + (HR.supported() ? '<span class="small muted">Maintiens le bouton du CIRQA 3 s (LED jaune) pour lancer la diffusion, puis appuie sur Connecter et choisis-le dans la liste. Arrête la diffusion après la séance : elle vide la batterie.</span><div class="row"><button class="btn small" data-a="hrConnect">' + (HR.live() ? 'Connectée : ' + HR.bpm + ' bpm' : 'Connecter / tester') + '</button>' + (HR.status !== 'off' ? '<button class="btn small ghost" data-a="hrOff">Déconnecter</button>' : '') + '</div>' + (view.hrHelp && !HR.live() ? hrHelp() : '') : '<span class="small muted">Ce navigateur ne gère pas le Bluetooth. Ouvre l’app dans Chrome sur Android.</span>') +
     '<label class="row small" style="font-weight:600"><input type="checkbox" data-s="vibrate"' + (st.vibrate ? ' checked' : '') + ' style="width:22px;height:22px"> Vibrer à la fin des repos et des phases</label></div>' +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Charges actuelles</span><span class="xs muted">Corrige ici si une charge ne te convient pas.</span><div class="grid2">' + weights + '</div></div>' +
     '<div class="card col" style="gap:10px"><span style="font-weight:700">Google Sheet</span><span class="small muted">Colle l’adresse du script (voir le guide). Chaque séance et mensuration y est copiée.</span><label class="field">Adresse du script<input data-s="sheetUrl" value="' + esc(st.sheetUrl) + '" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label><div class="row"><button class="btn small" data-a="sheetTest">Envoyer un test</button>' + (S.queue.length ? '<span class="xs muted">' + S.queue.length + ' en attente</span>' : '') + '</div></div>' +
@@ -587,7 +587,7 @@ async function keepAwake(on) {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     if (A()) keepAwake(true);
-    if (HR.device && HR.status !== 'on') HR.reconnect();
+    if (HR.device && HR.status !== 'on') HR.reconnect(); else if (!HR.device) HR.restore(S.settings.hrName);
     flushQueue(); tick();
   }
 });
@@ -692,10 +692,10 @@ const actions = {
     save(); flushQueue(); toast('Mensurations enregistrées'); rerender();
   },
   async hrConnect(v) {
-    try { await HR.connect(v === 'all'); view.hrHelp = false; toast('Montre connectée'); }
+    try { await HR.connect(v === 'all'); view.hrHelp = false; if (HR.device && HR.device.name) { S.settings.hrName = HR.device.name; save(); } toast('Capteur connecté'); }
     catch (e) {
       view.hrHelp = true;
-      if (e && e.name === 'NotFoundError') toast('Montre introuvable : regarde les conseils');
+      if (e && e.name === 'NotFoundError') toast('Capteur introuvable : regarde les conseils');
       else toast('Connexion impossible : ' + (e.message || e));
     }
     rerender();
@@ -783,6 +783,7 @@ async function flushQueue() {
 window.addEventListener('online', flushQueue);
 
 // ---------------- Démarrage ----------------
+HR.restore(S.settings.hrName);
 if (A()) keepAwake(true);
 render(true);
 flushQueue();

@@ -1,4 +1,4 @@
-// Fréquence cardiaque via Bluetooth (profil standard Heart Rate, ex. « Heart for Bluetooth » sur Galaxy Watch).
+// Fréquence cardiaque via Bluetooth (profil standard Heart Rate : Garmin CIRQA en mode diffusion, ceinture, etc.).
 'use strict';
 
 const HR = {
@@ -62,7 +62,22 @@ const HR = {
     }
   },
 
-  // Reconnexion silencieuse à la même montre (si elle a gardé son adresse).
+  // Au démarrage : si Chrome se souvient d'un capteur déjà autorisé, on s'y reconnecte sans fenêtre de choix.
+  async restore(name) {
+    try {
+      if (this.device || !navigator.bluetooth || !navigator.bluetooth.getDevices) return false;
+      const list = await navigator.bluetooth.getDevices();
+      const dev = list.find((d) => name && d.name === name) || (list.length === 1 ? list[0] : null);
+      if (!dev) return false;
+      this.device = dev;
+      dev.addEventListener('gattserverdisconnected', () => this._onDisconnect());
+      this.status = 'connecting'; this._emit();
+      await this._attach();
+      return true;
+    } catch (e) { if (this.device) { this.status = 'lost'; this._emit(); } return false; }
+  },
+
+  // Reconnexion silencieuse au même capteur.
   async reconnect() {
     if (!this.device || this.status === 'on' || this.status === 'connecting') return false;
     try { this.status = 'connecting'; this._emit(); await this._attach(); return true; }

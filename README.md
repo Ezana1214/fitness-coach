@@ -9,13 +9,14 @@ Tout est stocké dans le navigateur du téléphone, avec une copie automatique o
 1. Ouvre l'app dans **Chrome sur Android** : https://ezana1214.github.io/fitness-coach/
 2. Menu ⋮ → **Ajouter à l'écran d'accueil**.
 
-## Fréquence cardiaque (Galaxy Watch7)
+## Fréquence cardiaque (Garmin CIRQA)
 
-1. Sur la montre, installe et lance **Heart for Bluetooth**.
-2. Dans l'app : bouton **Connecter**, puis choisis la montre dans la liste.
-3. Garde l'app ouverte à l'écran pendant la séance (l'écran reste allumé tout seul).
+1. Dans Garmin Connect : ton CIRQA → **Santé et bien-être → Diffuser la fréquence cardiaque** → active **Contrôle de l'appareil** (une seule fois).
+2. Avant le cardio : mets le CIRQA **au biceps**, puis maintiens son bouton **3 secondes** jusqu'à ce que la LED clignote en jaune.
+3. Dans l'app : **Connecter**, puis choisis le CIRQA dans la liste.
+4. Après la séance, arrête la diffusion (bouton 3 s) : elle vide la batterie.
 
-La montre change d'adresse Bluetooth à chaque lancement de Heart for Bluetooth : il faut appuyer sur Connecter à chaque séance.
+L'app marche aussi avec n'importe quelle ceinture ou capteur qui diffuse la fréquence cardiaque en Bluetooth standard.
 
 ## Copie automatique dans Google Sheet (5 minutes, une seule fois)
 
