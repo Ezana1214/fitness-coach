@@ -158,3 +158,46 @@ function figureSvg(exId, size) {
   return '<svg width="' + s + '" height="' + Math.round(s * 220 / 240) + '" viewBox="' + vb + '" role="img" aria-label="Silhouette : ' +
     EXERCISES[exId].name + '">' + FIGURES[exId]() + '</svg>';
 }
+
+// Cours collectifs Harmony (Genève) : yoga, mobility stretching et cours apparentés.
+// Copie de l'onglet « Planning » du Sheet, d'après les plannings PDF des clubs (mis à jour août–nov. 2026).
+// [jour, heure, cours, durée en min, club, type]
+const HARMONY_TYPES = ['Yoga', 'Mobility / stretching', 'Apparenté'];
+const HARMONY_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const HARMONY_CLASSES = [
+  ['Lundi', '10:00', 'Yoga', 60, 'Meyrin', 'Yoga'],
+  ['Lundi', '10:00', 'Les Mills BodyBalance', 60, 'La Praille', 'Apparenté'],
+  ['Lundi', '10:30', 'Yoga Dos', 60, 'Veyrier', 'Yoga'],
+  ['Lundi', '12:45', 'Mobilité Stretching', 45, 'Blandonnet', 'Mobility / stretching'],
+  ['Lundi', '14:00', 'Mobilité Stretching', 45, 'Eaux-Vives', 'Mobility / stretching'],
+  ['Lundi', '14:15', 'Yoga', 60, 'La Praille', 'Yoga'],
+  ['Lundi', '17:30', 'Flow by Harmony', 30, 'La Praille', 'Apparenté'],
+  ['Mardi', '10:00', 'Mobilité Stretching', 60, 'Meyrin', 'Mobility / stretching'],
+  ['Mardi', '12:15', 'Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Mardi', '14:00', 'Stretching', 60, 'Veyrier', 'Mobility / stretching'],
+  ['Mardi', '19:15', 'Yoga', 60, 'Meyrin', 'Yoga'],
+  ['Mercredi', '10:00', 'Yoga', 60, 'Eaux-Vives', 'Yoga'],
+  ['Mercredi', '10:00', 'Les Mills BodyBalance', 60, 'Meyrin', 'Apparenté'],
+  ['Mercredi', '10:15', 'Yoga', 60, 'La Praille', 'Yoga'],
+  ['Mercredi', '12:30', 'Yoga', 60, 'Versoix', 'Yoga'],
+  ['Mercredi', '17:30', 'Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Mercredi', '17:45', 'Yoga', 45, 'Eaux-Vives', 'Yoga'],
+  ['Jeudi', '09:15', 'Yoga', 60, 'Versoix', 'Yoga'],
+  ['Jeudi', '10:00', 'Mobilité Stretching', 60, 'La Praille', 'Mobility / stretching'],
+  ['Jeudi', '10:00', 'Pilates Stretching', 60, 'Meyrin', 'Apparenté'],
+  ['Jeudi', '10:00', 'Stretching', 60, 'Veyrier', 'Mobility / stretching'],
+  ['Jeudi', '17:30', 'Air Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Jeudi', '18:15', 'Les Mills BodyBalance', 45, 'La Praille', 'Apparenté'],
+  ['Jeudi', '18:30', 'Mobilité Stretching', 60, 'Meyrin', 'Mobility / stretching'],
+  ['Jeudi', '19:00', 'Yoga', 45, 'Eaux-Vives', 'Yoga'],
+  ['Jeudi', '19:15', 'Mobilité Stretching', 45, 'Versoix', 'Mobility / stretching'],
+  ['Vendredi', '10:00', 'Les Mills BodyBalance', 60, 'La Praille', 'Apparenté'],
+  ['Vendredi', '12:15', 'Air Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Vendredi', '14:00', 'Yoga Dos', 60, 'Veyrier', 'Yoga'],
+  ['Samedi', '10:30', 'Cours Zen', 45, 'Veyrier', 'Apparenté'],
+  ['Samedi', '11:00', 'Yoga', 90, 'Meyrin', 'Yoga'],
+  ['Dimanche', '09:30', 'Hatha Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Dimanche', '10:30', 'Yoga', 60, 'Veyrier', 'Yoga'],
+  ['Dimanche', '10:30', 'Yoga', 60, 'Versoix', 'Yoga'],
+  ['Dimanche', '15:15', 'Cours Zen', 60, 'La Praille', 'Apparenté']
+];

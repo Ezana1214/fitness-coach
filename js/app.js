@@ -470,7 +470,7 @@ function viewSettings() {
   const st = S.settings;
   const num = (k, l, step) => '<label class="field">' + l + '<input inputmode="decimal" data-s="' + k + '" value="' + fmt(st[k]) + '"' + (step ? ' step="' + step + '"' : '') + '></label>';
   const weights = Object.keys(EXERCISES).map((id) => '<label class="field">' + EXERCISES[id].name + (EXERCISES[id].kind === 'assist' ? ' (assistance)' : EXERCISES[id].kind === 'dumbbell' ? ' (par haltère)' : '') + '<input inputmode="decimal" data-w="' + id + '" value="' + fmt(S.weights[id]) + '"></label>').join('');
-  return '<div class="screen nav-pad"><h1>Réglages</h1>' +
+  return '<div class="screen nav-pad"><h1>Réglages</h1>' + harmonyPlanning() +
     '<div class="card col" style="gap:12px"><span style="font-weight:700">Matériel de ta salle</span><div class="grid2">' + num('barKg', 'Barre (kg)') + num('trapBarKg', 'Trap bar (kg)') +
     '<label class="field">Plus petit disque<select data-s="smallestPlate">' + [0.5, 1.25, 2.5].map((p) => '<option value="' + p + '"' + (st.smallestPlate === p ? ' selected' : '') + '>' + fmt(p) + ' kg</option>').join('') + '</select></label></div>' +
     '<span class="xs muted">Sans disques de 1,25 kg, la plus petite hausse sera de 5 kg. Les petits disques de 0,5 kg permettent +1 kg au militaire.</span></div>' +
@@ -482,6 +482,20 @@ function viewSettings() {
     '<div class="card col" style="gap:10px"><span style="font-weight:700">Sauvegarde</span><div class="row" style="flex-wrap:wrap"><button class="btn small" data-a="export">Exporter</button><label class="btn small ghost" style="display:inline-flex;align-items:center;cursor:pointer">Importer<input type="file" accept="application/json" data-import hidden></label></div>' +
     '<button class="btn small ghost" style="color:#B91C1C;align-self:flex-start" data-a="reset">' + (view.confirmReset ? 'Appuie encore pour tout effacer' : 'Tout effacer') + '</button></div>' +
     '</div>';
+}
+
+// Planning des cours collectifs Harmony : types en lignes, jours en colonnes (défilement horizontal).
+function harmonyPlanning() {
+  const head = '<tr><th class="sticky">Type</th>' + HARMONY_DAYS.map((d) => '<th>' + d + '</th>').join('') + '</tr>';
+  const body = HARMONY_TYPES.map((type) => '<tr><th class="sticky">' + esc(type) + '</th>' + HARMONY_DAYS.map((day) => {
+    const items = HARMONY_CLASSES.filter((c) => c[0] === day && c[5] === type)
+      .map((c) => '<div class="hp-item"><span class="num">' + c[1] + '</span> ' + esc(c[2]) + ' <span class="muted">(' + c[3] + '’)</span><br><span class="xs muted">' + esc(c[4]) + '</span></div>').join('');
+    return '<td>' + (items || '<span class="xs muted">–</span>') + '</td>';
+  }).join('') + '</tr>').join('');
+  return '<div class="card col" style="gap:10px"><span style="font-weight:700">Cours collectifs Harmony</span>' +
+    '<span class="xs muted">Yoga et mobility stretching dans les clubs de Genève. Fais glisser le tableau pour voir toute la semaine.</span>' +
+    '<div class="hp-wrap"><table class="hp">' + head + body + '</table></div>' +
+    '<span class="xs muted">D’après les plannings des clubs (août–nov. 2026). Vérifie en réception pendant les fêtes.</span></div>';
 }
 
 // ---------------- Boucle de mise à jour (timers, FC) ----------------
