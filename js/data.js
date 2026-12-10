@@ -9,9 +9,9 @@ const EXERCISES = {
     tips: ['Pieds largeur d’épaules, pointes un peu ouvertes', 'Genoux dans l’axe des pieds', 'Poitrine haute, pousse le sol pour remonter']
   },
   bench: {
-    name: 'Développé couché', kind: 'barbell', reps: 5, sets: 3, rest: 90, start: 20, inc: 2.5, lower: false,
-    safety: 'Règle les sécurités du rack juste sous ta poitrine.',
-    tips: ['Omoplates serrées, pieds bien au sol', 'Barre vers le bas des pectoraux', 'Coudes à environ 45°, pas écartés']
+    // Développé incliné guidé à la machine (remplace le développé couché barre, déc. 2026). Même identifiant : l'historique est conservé.
+    name: 'Développé incliné machine', kind: 'machine', reps: 5, sets: 3, rest: 90, start: 20, inc: 2.5, lower: false,
+    tips: ['Règle le siège : poignées à hauteur du haut des pectoraux', 'Omoplates collées au dossier, pieds bien au sol', 'Pousse fort et vite, redescends en 2 secondes sans poser la charge']
   },
   row: {
     name: 'Rowing barre', kind: 'barbell', reps: 8, sets: 3, rest: 90, start: 20, inc: 2.5, lower: false,
@@ -40,11 +40,12 @@ const SESSIONS = {
   A: {
     label: 'Séance A',
     stations: [
-      { name: 'Station 1 · rack + banc', note: '1 barre, tu ne bouges pas', ex: ['squat', 'bench', 'row'] },
-      { name: 'Station 2 · cardio', note: 'Tapis puis sauna', ex: [] }
+      { name: 'Station 1 · rack', note: '1 barre : squat puis rowing', ex: ['squat', 'row'] },
+      { name: 'Station 2 · machine inclinée', note: 'Développé incliné guidé', ex: ['bench'] },
+      { name: 'Station 3 · cardio', note: 'Tapis puis sauna', ex: [] }
     ],
-    steps: [['squat', 1], ['squat', 2], ['squat', 3], ['bench', 1], ['bench', 2], ['bench', 3], ['row', 1], ['row', 2], ['row', 3]],
-    stationOf: { squat: 'Station 1 · rack, ne bouge pas', bench: 'Station 1 · rack, ne bouge pas', row: 'Station 1 · rack, ne bouge pas' }
+    steps: [['squat', 1], ['squat', 2], ['squat', 3], ['row', 1], ['row', 2], ['row', 3], ['bench', 1], ['bench', 2], ['bench', 3]],
+    stationOf: { squat: 'Station 1 · rack, ne bouge pas', row: 'Station 1 · rack, ne bouge pas', bench: 'Station 2 · machine inclinée' }
   },
   B: {
     label: 'Séance B',
@@ -90,17 +91,18 @@ const FIGURES = {
       _dot(108, 68, 15, _PLATE, [108, 130, 130, 108, 108], [68, 118, 118, 68, 68], d, kt, ' fill-opacity=".9"');
   },
   bench: function () {
-    const d = 2.8, kt = '0;0.5;0.58;0.78;1';
-    const a = '86,140 88,112 90,84', b = '86,140 70,152 92,126';
-    return '<line x1="30" y1="191" x2="210" y2="191" stroke="#E2E1DC" stroke-width="3" stroke-linecap="round"/>' +
-      '<rect x="52" y="148" width="116" height="9" rx="4" fill="#C9C8C3"/>' +
-      '<line x1="66" y1="157" x2="66" y2="190" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
-      '<line x1="154" y1="157" x2="154" y2="190" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
-      '<line x1="40" y1="128" x2="40" y2="190" stroke="#E2E1DC" stroke-width="5" stroke-linecap="round"/>' +
-      '<line x1="34" y1="128" x2="50" y2="128" stroke="#D9531E" stroke-width="5" stroke-linecap="round"/>' +
-      _line('208,190 196,190 186,128 150,140 86,140', 9) + _dot(68, 136, 12, '#141414') +
+    // Développé incliné à la machine, assis vu de côté : poignées au haut de la poitrine, puis bras tendus vers l'avant et le haut.
+    const d = 2.8, kt = '0;0.4;0.5;0.85;1';
+    const a = '94,96 84,122 112,104', b = '94,96 124,80 152,62';
+    return _GROUND +
+      '<line x1="104" y1="160" x2="78" y2="74" stroke="#C9C8C3" stroke-width="10" stroke-linecap="round"/>' +
+      '<rect x="96" y="152" width="50" height="9" rx="4" fill="#C9C8C3"/>' +
+      '<line x1="118" y1="161" x2="118" y2="201" stroke="#C9C8C3" stroke-width="6" stroke-linecap="round"/>' +
+      '<line x1="196" y1="201" x2="196" y2="40" stroke="#E2E1DC" stroke-width="5" stroke-linecap="round"/>' +
+      '<line x1="196" y1="44" x2="112" y2="104" stroke="#8E8D88" stroke-width="3" stroke-linecap="round">' + _anim('x2', [112, 152, 152, 112, 112], d, kt) + _anim('y2', [104, 62, 62, 104, 104], d, kt) + '</line>' +
+      _line('180,200 164,200 160,150 114,148 94,96', 9) + _dot(86, 76, 13, '#141414') +
       _line(a, 7, [a, b, b, a, a], d, kt) +
-      _dot(90, 84, 16, _PLATE, [90, 92, 92, 90, 90], [84, 126, 126, 84, 84], d, kt, ' fill-opacity=".9"');
+      _dot(112, 104, 8, _PLATE, [112, 152, 152, 112, 112], [104, 62, 62, 104, 104], d, kt);
   },
   row: function () {
     const d = 2.4, kt = '0;0.3;0.45;0.85;1';
